@@ -2895,7 +2895,7 @@
 
     const consultarExistenciaCampo = async (body) => {
       try {
-        const { resposta, data } = await chamarApi("/api/verificar", body);
+        const { resposta, data } = await chamarApi("api/verificar", body);
         if (!consultaAindaVale(body)) return { existe: false, ignorada: true };
         if (data.existe) {
           if (inicioDaSessao(body)) return { existe: false, inicio: true };
@@ -2951,7 +2951,7 @@
         throw new Error("Este CPF ou e-mail já está cadastrado. Entre no Escritório Virtual.");
       }
       const captchaToken = await obterCaptcha("lead");
-      const { resposta, data } = await chamarApi("/api/otp/gerar", {
+      const { resposta, data } = await chamarApi("api/otp/gerar", {
         email: payloadAtual.email,
         captcha_token: captchaToken
       });
@@ -3016,7 +3016,7 @@
     };
 
     const validarCodigoOtp = async (codigo) => {
-      const { resposta, data } = await chamarApi("/api/otp/validar", {
+      const { resposta, data } = await chamarApi("api/otp/validar", {
         email: payloadAtual.email,
         code: soDigitos(codigo)
       });
@@ -3055,7 +3055,7 @@
     };
 
     const concluirCadastro = async (captchaToken) => {
-      const { resposta, data } = await chamarApi("/api/cadastro", {
+      const { resposta, data } = await chamarApi("api/cadastro", {
         ...payloadAtual,
         ...extrasLead(captchaToken),
         codigoInicio: inicioDaSessao(payloadAtual) ? (inicioGravado?.codigo || "") : ""
@@ -3102,7 +3102,7 @@
       mostrarStatus("success", data.message || "Cadastro criado.");
     };
 
-    fetch("/api/config").then((res) => res.json()).then((config) => {
+    fetch("api/config").then((res) => res.json()).then((config) => {
       recaptchaSiteKey = config.recaptchaSiteKey || "";
       if (recaptchaSiteKey) carregarRecaptcha(recaptchaSiteKey).catch(() => {});
     }).catch(() => {});
@@ -3162,7 +3162,7 @@
       travarEscolha(liderTitulo, "Enviando...");
       try {
         const captchaToken = await obterCaptcha("lider");
-        const { resposta, data } = await chamarApi("/api/lider", {
+        const { resposta, data } = await chamarApi("api/lider", {
           ...montarPayloadLider(),
           ...extrasLead(captchaToken)
         });
@@ -3270,7 +3270,7 @@
         } catch {
           captchaToken = "";
         }
-        const { resposta, data } = await chamarApi("/api/contato", {
+        const { resposta, data } = await chamarApi("api/contato", {
           nome: form.elements.nome.value.trim(),
           email: normalizarEmail(emailInput.value),
           cpf: soDigitos(cpfInput.value),

@@ -1788,7 +1788,16 @@ app.post("/api/cadastro", async (req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, "..")));
+const raizSite = path.join(__dirname, "..");
+const opcoesStatic = { index: false, dotfiles: "deny", redirect: false };
+app.use("/assets", express.static(path.join(raizSite, "assets"), opcoesStatic));
+app.use("/emails", express.static(path.join(raizSite, "emails"), opcoesStatic));
+app.get(["/", "/index.html"], (_req, res) => {
+  res.sendFile(path.join(raizSite, "index.html"));
+});
+app.get("/termos.html", (_req, res) => {
+  res.sendFile(path.join(raizSite, "termos.html"));
+});
 
 app.listen(PORT, () => {
   if (!BASE_URL) {
