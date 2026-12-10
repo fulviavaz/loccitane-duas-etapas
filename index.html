@@ -7,7 +7,7 @@
   <title>Transforme Brasilidade em renda extra — Revenda L'Occitane au Brésil</title>
   <meta name="description" content="Seja uma revendedora L'Occitane au Brésil. Venda pelo preço da revista e fique com até 35% de renda extra em cada venda, com pagamento em até 10x e uma líder para te apoiar pelo WhatsApp." />
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MXZ98BC3JS"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0DEFSECVWF"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -122,7 +122,7 @@
         configGa.ignore_referrer = true;
       }
     } catch {}
-    gtag("config", "G-MXZ98BC3JS", configGa);
+    gtag("config", "G-0DEFSECVWF", { ...configGa, send_page_view: false });
     window.dataLayer.push({
       event: "lp_ready",
       page_type: "landing_cadastro",
@@ -137,7 +137,7 @@
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-T3G8NZLW');</script>
+  })(window,document,'script','dataLayer','GTM-M3GW9DSP');</script>
   <!-- End Google Tag Manager -->
   <link rel="preload" href="assets/fonts/ernest-emily.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/josefin-sans.woff2" as="font" type="font/woff2" crossorigin />
@@ -1565,7 +1565,7 @@
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T3G8NZLW"
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M3GW9DSP"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2291,6 +2291,50 @@
       eventosGa.add(nome);
       rastrear(nome, params);
     };
+    const publicarEvento = (nome, params = {}) => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: nome,
+        page_type: "landing_cadastro",
+        ...paramsCampanha(),
+        ...params
+      });
+    };
+    rastrear("page_view", {
+      page_title: document.title,
+      page_location: window.location.href,
+      page_path: window.location.pathname
+    });
+    try {
+      if (!localStorage.getItem("lp_primeira_visita")) {
+        localStorage.setItem("lp_primeira_visita", String(Date.now()));
+        publicarEvento("first_visit");
+      }
+      if (!sessionStorage.getItem("lp_sessao")) {
+        sessionStorage.setItem("lp_sessao", String(Date.now()));
+        publicarEvento("session_start");
+      }
+    } catch {}
+    const inicioEngajamento = Date.now();
+    let engajou = false;
+    const marcarEngajamento = () => { engajou = true; };
+    ["pointerdown", "keydown", "scroll"].forEach((tipo) => {
+      window.addEventListener(tipo, marcarEngajamento, { passive: true });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "hidden" || !engajou) return;
+      publicarEvento("user_engagement", { engagement_time_msec: Date.now() - inicioEngajamento });
+    });
+    let scrollEnviado = false;
+    const medirScroll = () => {
+      if (scrollEnviado) return;
+      const altura = document.documentElement.scrollHeight - window.innerHeight;
+      if (altura <= 0) return;
+      if ((window.scrollY / altura) < 0.9) return;
+      scrollEnviado = true;
+      rastrear("scroll", { percent_scrolled: 90 });
+    };
+    window.addEventListener("scroll", medirScroll, { passive: true });
     const camposFocados = new Set();
     let ultimoFoco = "";
     let ultimoPreenchido = "";
@@ -2300,7 +2344,7 @@
       email: "E-mail",
       email_confirmacao: "Confirme o e-mail",
       cpf: "CPF",
-      telefone: "WhatsApp",
+      telefone: "Telefone",
       nascimento: "Data de nascimento",
       genero: "Gênero",
       cep: "CEP",
@@ -2372,25 +2416,44 @@
         });
       }
     };
+    const campoClicavel = (el) => el && el.matches && el.matches("input, select, textarea") && el.type !== "hidden" && !el.disabled;
+    form.addEventListener("click", (event) => {
+      const el = event.target;
+      if (!campoClicavel(el)) return;
+      marcarFormularioIniciado();
+      ultimoFoco = nomeDoCampo(el);
+      rastrear("form_field_click", {
+        form_id: "cadastro_revendedora",
+        form_field: rotuloCampo(ultimoFoco),
+        form_step: form.dataset.step || "inicio"
+      });
+    });
     form.addEventListener("focusin", (event) => {
       const el = event.target;
-      if (el.matches("input, select, textarea")) marcarCampo(el, false);
+      if (campoClicavel(el)) marcarCampo(el, false);
     });
     form.addEventListener("input", (event) => {
       marcarFormularioIniciado();
-      if (event.target.matches("input, select, textarea")) marcarCampo(event.target, true);
+      if (campoClicavel(event.target)) marcarCampo(event.target, true);
     });
     form.addEventListener("change", (event) => {
       marcarFormularioIniciado();
-      if (event.target.matches("input, select, textarea")) marcarCampo(event.target, true);
+      if (campoClicavel(event.target)) marcarCampo(event.target, true);
     });
-    window.addEventListener("pagehide", () => {
-      if (!eventosGa.has("form_start") || eventosGa.has("form_complete") || eventosGa.has("form_lider_complete") || eventosGa.has("form_already_registered")) return;
+    let abandonoEnviado = false;
+    const enviarAbandono = () => {
+      if (abandonoEnviado) return;
+      const passo = form.dataset.step || "inicio";
+      if (!eventosGa.has("form_start")) return;
+      if (passo === "mensagem" || passo === "sucesso" || passo === "lider") return;
+      if (eventosGa.has("form_complete") || eventosGa.has("form_lider_complete") || eventosGa.has("form_already_registered")) return;
+      abandonoEnviado = true;
       rastrear("form_abandon", {
         ...diagnosticoFormulario(),
         transport_type: "beacon"
       });
-    });
+    };
+    window.addEventListener("pagehide", enviarAbandono);
     const cpfInput = document.getElementById("lead-cpf");
     const emailInput = document.getElementById("lead-email");
     const emailConfirmaInput = document.getElementById("lead-email-confirma");
@@ -3287,6 +3350,7 @@
           mostrarStatus("error", data.message || "Não foi possível salvar seus dados.");
           return;
         }
+        rastrearUmaVez("form_complete", { form_id: "cadastro_revendedora" });
         mostrarResumoCadastro(dadosCadastrados);
       } catch (erro) {
         mostrarStatus("error", erro.message || "Não foi possível salvar seus dados.");
